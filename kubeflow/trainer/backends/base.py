@@ -14,7 +14,7 @@
 
 import abc
 from collections.abc import Iterator
-from typing import Optional, Union
+from typing import Dict, Optional, Union
 
 from kubeflow.trainer.constants import constants
 from kubeflow.trainer.types import types
@@ -41,6 +41,7 @@ class RuntimeBackend(abc.ABC):
         trainer: Optional[
             Union[types.CustomTrainer, types.CustomTrainerContainer, types.BuiltinTrainer]
         ] = None,
+        metadata: Optional[Dict] = None,
     ) -> str:
         raise NotImplementedError()
 

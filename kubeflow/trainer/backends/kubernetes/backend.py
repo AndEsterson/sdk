@@ -184,15 +184,20 @@ class KubernetesBackend(RuntimeBackend):
         trainer: Optional[
             Union[types.CustomTrainer, types.CustomTrainerContainer, types.BuiltinTrainer]
         ] = None,
+        metadata: Optional[models.IoK8sApimachineryPkgApisMetaV1ObjectMeta] = None,
     ) -> str:
         # Generate unique name for the TrainJob.
-        train_job_name = random.choice(string.ascii_lowercase) + uuid.uuid4().hex[:11]
+        if not metadata:
+            metadata = {}
+        if not metadata.get("name", ""):
+            train_job_name = random.choice(string.ascii_lowercase) + uuid.uuid4().hex[:11]
+            metadata["name"] = train_job_name
 
         # Build the TrainJob.
         train_job = models.TrainerV1alpha1TrainJob(
             apiVersion=constants.API_VERSION,
             kind=constants.TRAINJOB_KIND,
-            metadata=models.IoK8sApimachineryPkgApisMetaV1ObjectMeta(name=train_job_name),
+            metadata=models.IoK8sApimachineryPkgApisMetaV1ObjectMeta(**metadata),
             spec=self._get_trainjob_spec(runtime, initializer, trainer),
         )
 
